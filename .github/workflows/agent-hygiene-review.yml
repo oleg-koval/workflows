@@ -35,7 +35,7 @@ jobs:
       - name: Run agent hygiene linter
         id: lint
         continue-on-error: true
-        uses: oleg-koval/agent-hygiene-linter@02c0d6f3d1432e9b8331eb028bdfcd705c33ccdb # v1 action wrapper fix
+        uses: oleg-koval/agent-hygiene-linter@6143481ddad0e47d2e96d6194c20ce53ed1194ff # v1 action wrapper fix
         with:
           path: repo
           format: json
