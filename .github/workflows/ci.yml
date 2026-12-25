@@ -16,3 +16,5 @@ jobs:
           find .github/workflows -name '*.yml' | while read f; do
             python3 -c "import yaml, sys; yaml.safe_load(open('$f'))" && echo "✓ $f" || exit 1
           done
+      - name: Test contributor governance
+        run: node --test contributor-governance/governance.test.mjs
