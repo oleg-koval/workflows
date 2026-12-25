@@ -16,6 +16,7 @@ See [CONSUMING.md](CONSUMING.md) for the versioning and adoption contract.
 | Workflow | Trigger | What it does |
 |----------|---------|--------------|
 | [prevent-unknown-contributors](.github/workflows/prevent-unknown-contributors.yml) | `pull_request_target: opened` | Closes PRs from first-time contributors, adds `needs-issue` label, posts friendly message |
+| [contributor-governance](contributor-governance/README.md) | `pull_request_target` | Requires outside PRs to link an issue and show evidence for its acceptance criteria. Distributed by `oleg-koval/fleet` |
 
 ### Security
 

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "whitelist": [
+    "oleg-koval"
+  ],
+  "blacklist": [],
+  "settings": {
+    "maintainer_review_label": "needs-maintainer-review",
+    "trusted_automation": [
+      {
+        "login": "github-actions[bot]",
+        "head_prefix": "",
+        "reason": "Repository-owned GitHub Actions"
+      },
+      {
+        "login": "oleg-koval-fleet[bot]",
+        "head_prefix": "fleet/sync",
+        "reason": "oleg-koval/fleet syncs shared repository config"
+      },
+      {
+        "login": "dependabot[bot]",
+        "head_prefix": "dependabot/",
+        "reason": "Dependabot version updates"
+      },
+      {
+        "login": "renovate[bot]",
+        "head_prefix": "renovate/",
+        "reason": "Renovate version updates"
+      }
+    ]
+  }
+}
