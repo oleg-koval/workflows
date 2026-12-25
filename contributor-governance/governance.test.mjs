@@ -155,3 +155,25 @@ test("reports commits by another author", async () => {
   const calls = await runGate({ commits: [{ author: { login: "someone-else" } }, { author: null }] });
   assert.match(calls.created[0], /`someone-else`, `an unlinked git identity`/);
 });
+
+test("does not report verified commits by a whitelisted maintainer", async () => {
+  const verification = { verified: true };
+  const maintainer = { login: "Oleg-Koval" };
+  const calls = await runGate({ commits: [
+    { author: { login: "new-user" } },
+    { author: maintainer, committer: { login: "web-flow" }, commit: { verification } },
+    { author: maintainer, committer: { login: "oleg-koval" }, commit: { verification } },
+  ] });
+  assert.doesNotMatch(calls.created[0], /not authored by the PR account/);
+});
+
+test("still reports commits that only claim a maintainer as author", async () => {
+  const author = { login: "oleg-koval" };
+  for (const commit of [
+    { author, committer: { login: "web-flow" }, commit: { verification: { verified: false } } },
+    { author, committer: { login: "new-user" }, commit: { verification: { verified: true } } },
+    { author, committer: null, commit: { verification: { verified: true } } },
+  ]) {
+    assert.match((await runGate({ commits: [commit] })).created[0], /PR account: `oleg-koval`/);
+  }
+});
