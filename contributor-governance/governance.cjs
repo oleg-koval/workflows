@@ -112,12 +112,22 @@ async function checkIssueAndEvidence(github, owner, repo, pullRequest) {
   return '';
 }
 
-async function otherCommitAuthors(github, owner, repo, pullRequest) {
+// Anyone can put a maintainer's email in the author field, so the signature and committer must agree.
+function verifiedMaintainerCommit(policy, { author, committer, commit }) {
+  if (!author || !committer || !commit.verification.verified) return false;
+  const signedBy = normalize(committer.login);
+  return classifyContributor(policy, author.login).classification === 'whitelisted'
+    // GitHub commits as web-flow when a maintainer merges the base branch in the browser.
+    && (signedBy === normalize(author.login) || signedBy === 'web-flow');
+}
+
+async function otherCommitAuthors(github, owner, repo, pullRequest, policy) {
   const commits = await github.paginate(github.rest.pulls.listCommits, {
     owner, repo, pull_number: pullRequest.number, per_page: 100,
   });
   const names = commits
     .filter((commit) => normalize(commit.author && commit.author.login) !== normalize(pullRequest.user.login))
+    .filter((commit) => !verifiedMaintainerCommit(policy, commit))
     // Backticks avoid notifying people who did not open this PR.
     .map((commit) => `\`${commit.author ? commit.author.login : 'an unlinked git identity'}\``);
   return [...new Set(names)];
@@ -156,7 +166,7 @@ async function run({ github, context, core, policyPath }) {
     owner, repo, issue_number: pullRequest.number, labels: [policy.settings.maintainer_review_label],
   });
 
-  const authors = await otherCommitAuthors(github, owner, repo, pullRequest);
+  const authors = await otherCommitAuthors(github, owner, repo, pullRequest, policy);
   const result = failure
     ? `**Not ready for review.** ${failure}\n\nEdit the PR description and this check runs again. See [what outside pull requests need](${GUIDE}).`
     : '**Ready for maintainer review.** The linked issue and evidence are present. This check does not judge whether the evidence is correct.';
